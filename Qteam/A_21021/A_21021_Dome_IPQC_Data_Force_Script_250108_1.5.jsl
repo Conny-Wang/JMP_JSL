@@ -1,6 +1,6 @@
 ﻿//!
-//更新日期 2024/10/30 新增 21021A02 判断
-
+// 更新日期 2024/10/30 新增 21021A02 判断
+// 新增原始数据多文件判断 2026/06/09 Conny
 
 NW = Expr(
 
@@ -71,6 +71,15 @@ if (IPQC_Data_Dir  == 0,
 Create Directory("$Desktop\21021_IPQC_Data_source" ));
 //设置桌面 JMP 文件夹为默认目录
 path = Set Default Directory("$Desktop\21021_IPQC_Data_source");
+
+If( N Items( Files In Directory( path ) ) > 1, 
+	
+	win = New Window( "错误提示",
+    <<Modal,
+    Text Box( "原始数据有多份" ),
+    Button Box( "OK" ),);
+	Stop();
+);
 
 	dt = Multiple File Import(
 			<<Set Folder( path ),
@@ -474,6 +483,15 @@ if (IPQC_Data_Dir  == 0,
 Create Directory("$Desktop\21021_IPQC_Data_source" ));
 //设置桌面 JMP 文件夹为默认目录
 path = Set Default Directory("$Desktop\21021_IPQC_Data_source");
+
+If( N Items( Files In Directory( path ) ) > 1, 
+	
+	win = New Window( "错误提示",
+    <<Modal,
+    Text Box( "原始数据有多份" ),
+    Button Box( "OK" ),);
+	Stop();
+);
 
 	dt = Multiple File Import(
 			<<Set Folder( path ),

@@ -1,7 +1,7 @@
 ﻿//
-
-// 405行新增 SN 判断是否 20x/40x 2025/09/23
-
+// 412 行新增 SN 判断是否 20x/40x 2025/09/23 conny
+// 新增 ML 测试 JRS 脚本 2025/11/26 更改拉图 390行 新增保存窗体 conny
+// 43 行新增判断原始数据是否大于 1 2026/06/09 conny
 
 // 运行脚本前清除所有 JMP 变量名称和值
 
@@ -38,6 +38,13 @@ If( Is Directory( Dir_Save ) == 0,
 // 判断公盘保存数据文件夹是否存在，不存在就自动创建
 If( Is Directory( DT_Save_Path ) == 0,
 	Create Directory( DT_Save_Path )
+);
+
+// 判断原始数据是否大于1
+If( N Items( Files In Directory( Dir_Source ) ) > 1, 
+	
+	New Window( "错误提示", <<Modal, Text Box( "原始数据有多份" ), Button Box( "OK" ), );
+	Stop();
 );
 
 
@@ -198,7 +205,7 @@ Force = Expr(
 				"PF",
 				ScaleBox,
 				{Min( 48 ), Max( 75 ), Inc( 5 ), Minor Ticks( 1 ), Add Ref Line( 51, "Dotted", "Blue", "Large LSL 51", 1 ),
-				Add Ref Line( 73, "Dotted", "Blue", "Large USL 73", 1 ), Add Ref Line( 50, "Dotted", "Red", "Small LSL 50", 1 ),
+				Add Ref Line( 71.5, "Dotted", "Blue", "Large USL 71.5", 1 ), Add Ref Line( 51, "Dotted", "Red", "Small LSL 51", 1 ),
 				Add Ref Line( 72, "Dotted", "Red", "Small USL 72", 1 ), Label Row( Set Font Size( 9 ) )}
 			),
 			Dispatch(
@@ -388,6 +395,15 @@ If( N Items( Result_List ) == 0,
 // 判断 桌面 ML_JRS/SN.jmp 文件是否存在
 // 不存在就新建一个表
 
+// 新增保存窗体
+NW = Expr(
+	New Window( "21021 Dome IPQC Dim", Button Box( "点击保存", SaveFile ) )
+);
+
+NW << Set Window Size( 200, 300 ) << Move window( 1600, 100 );
+
+
+SaveFile = Expr(
 
 If( File Exists( SN_dt ) == 0,
 	dt3 = New Table( "SN.jmp", New Column( "SN", Character ), New Column( "lot", Character ) );
@@ -399,9 +415,9 @@ If( File Exists( SN_dt ) == 0,
 // 获取当前测试的 SN 并去重
 Test_SN = Associative Array( dt:SN );
 lot_Num = Associative Array( dt:lot );
-snnum = N Items( Test_SN );
 
 // 判断 SN 是否是 20x/40x 如果不是就停止保存
+snnum = N Items( Test_SN );
 If( snnum == 20|snnum == 40,
 	print("OK"),
 	Caption( {100, 200}, "SN 数量 " || char(snnum) || "X 请核对 未保存！", Font Size( 16 ), Text Color( "Red" ) );
@@ -409,6 +425,7 @@ If( snnum == 20|snnum == 40,
 	Caption( remove );
 	Stop();
 );
+
 
 // 获取 SN 和 Lot 号
 SN_Value = Test_SN << Get Keys;
@@ -463,4 +480,6 @@ If( Files != {},
 	For( i = 1, i <= N Items( Files ), i++,
 		Delete File( Dir_Source || "/" || Files[i] )
 	);
+);
+
 );
