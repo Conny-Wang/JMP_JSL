@@ -3,6 +3,8 @@
 // 2026/05/09 新增 MFM 机种 MBD SE Force 脚本 Conny
 // 2026/05/15 文件名新增判定结果 Conny
 // 2026/08/04 新增 MMP 机种（MMF 延伸）并新增删除原始文件 Conny
+// 2026/08/10 新增 SVZ/SZR 机种 Conny
+
 // MFM 规格表.jmp 此文件必须和此脚本放在一个文件夹
 // 必须是10x数据 脚本有限定
 
@@ -151,16 +153,18 @@ jp_dome = Repeat({"Small", "Small", "Small", "Small", "Small", "Small", "Small",
 "Large", "Large", "Small", "Large", "Small", "Large", "Large", "Large", "Small",
 "Small", "Large"},10);
 
+//判断机种
+
 model = dt:Assy[1];
 
 If(
-	model == "MFMUS" | model == "MMPUS",
+	model == "MFMUS" | model == "MMPUS"| model == "SVZUS"| model == "SZRUS",
 		dt:Key Num << set values( us_num );
 		dt:Dome Size << set values( us_dome );,
-	model == "MFMUK" | model == "MMPUK",
+	model == "MFMUK" | model == "MMPUK"| model == "SVZUK"| model == "SZRUK",
 		dt:Key Num << set values( uk_num );
 		dt:Dome Size << set values( uk_dome );,
-	model == "MFMJP" | model == "MMPJP",
+	model == "MFMJP" | model == "MMPJP"| model == "SVZJP"| model == "SZRJP",
 		dt:Key Num << set values( jp_num );
 		dt:Dome Size << set values( jp_dome );, 
 	
@@ -404,6 +408,10 @@ If(
 		dt << Save( "\\192.168.0.245\品保课\A产品数据\领益 华硕\MFM 机种/LL_ASUS_" || assyname || "_MBDC" || mbdc || "_D" || todaytime || "_" || resultfilename ),
 	assyname1 == "MMP", 
 		dt << Save( "\\192.168.0.245\品保课\A产品数据\领益 华硕\MMP 机种/LL_ASUS_" || assyname || "_MBDC" || mbdc || "_D" || todaytime || "_" || resultfilename ), 
+	assyname1 == "SVZ", 
+		dt << Save( "\\192.168.0.245\品保课\A产品数据\领益 华硕\SVZ 机种/LL_ASUS_" || assyname || "_MBDC" || mbdc || "_D" || todaytime || "_" || resultfilename ), 
+	assyname1 == "SZR", 
+		dt << Save( "\\192.168.0.245\品保课\A产品数据\领益 华硕\SZR 机种/LL_ASUS_" || assyname || "_MBDC" || mbdc || "_D" || todaytime || "_" || resultfilename ), 
 
 );
 
