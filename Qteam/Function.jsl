@@ -167,3 +167,39 @@ deletefiles = Function( {filepath},
 	
 );
 
+// 打包文件为 zip 压缩包
+
+// 测试
+/*zipname  = "Conny_压缩文件";
+
+files_to_zip( zipname );*/
+
+files_to_zip = Function( {zipname}, 
+
+	file_path = Pick Directory( "选择需要打包的压缩文件" );
+	
+	
+	filesname = Files In Directory( file_path, recursive( 1 ) );
+	nfiles = N Items( filesname );
+	
+	
+	If( nfiles == 0,
+		Try( Throw( "!请检查文件夹为空！" ) );
+		Stop();
+	);
+
+	za = Open( file_path || zipname || ".zip", "zip" );
+
+	For( i = 1, i <= nfiles, i++, 
+
+		fileBlob = Load Text File( file_path || filesname[i], blob );
+
+		za << Write( "/" || filesname[i], fileBlob );
+	
+	);
+
+	Close( za );
+	
+
+);
+
