@@ -2,7 +2,7 @@
 
 // 2024/12/27 新增领益 X3562 机种
 // 2025/12/15 新增领益 X4054 X3776 机种
-
+// 2026/09/04 新增打压缩包功能
 
 //================================================================
 
@@ -139,9 +139,18 @@ dt:Model << Value Labels(LL_list) << Use Value Labels( 1 );
 dt:ATTACH_DATE << Format( "m/d/y h:m", 23 );
 
 // 保存数据
-dt << Save( "$Desktop/" || "Ship_Data_" || Format( Today(), "yyyymmdd" ) || Char( Today() ) || "_dometraceability.csv" );
-
+save_path = "$Desktop/" || "Ship_Data_" || Format( Today(), "yyyymmdd" ) || Char( Today() ) || "_dometraceability.csv";
+dt << Save( save_path );
+// zip 保存路径
+zipFilePath = Word(1,save_path,".") ||".zip";
+// 新建 zip 文件
+za = Open( zipFilePath, "zip" );
+// 写入 CSV 数据到压缩包
+za << Write( Word(2,save_path,"/"), Load Text File( save_path, blob ) );
+close(za);
+//删除 CSV 文件
+Delete File( save_path );
+// 关闭 JMP 数据表
 Close(dt,No Save);
-
 // 删除原始文件
 deletefiles(FilePath);
