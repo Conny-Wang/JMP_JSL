@@ -14,12 +14,8 @@
 // nwfunc("提示信息！");
 
 // 创建一个警告窗体函数用来调用
-nwfunc = Function({tips},
-	New Window("警告",
-		<<Modal,
-		Text Box(tips),
-		Button Box( "OK" ),
-	)
+nwfunc = Function( {tips},
+	New Window( "警告", <<Modal, Text Box( tips ), Button Box( "OK" ), )
 );
 
 
@@ -30,7 +26,7 @@ nwfunc = Function({tips},
 // files_convert_suffix("./OQC_Data_JMP/","csv");
 
 // 创建一个函数用于重命名文件后缀
-files_convert_suffix= Function( {files_path,suffix = "."}, 
+files_convert_suffix = Function( {files_path, suffix = "."}, 
 	
 	
 	file_name = Files In Directory( files_path, recursive( 1 ) );
@@ -64,13 +60,13 @@ files_convert_suffix= Function( {files_path,suffix = "."},
 // dt = Try( mfifunc( "C:\Users\conny\Desktop\SE_Data", 0 , "*.*" ) << Import Data(), Throw( "参数使用错误" ) );
 
 // 导入文件
-mfifunc = Function({folder_name,addfilename = 0,filter_file = "*.*"},
+mfifunc = Function( {folder_name, addfilename = 0, filter_file = "*.*"},
 	mfi = Multiple File Import();
 	mfi << Set Folder( folder_name );
 	mfi << Set Name Filter( filter_file );
 	mfi << Set Name Enable( 1 );
-	mfi <<Set Add File Name Column( addfilename );
-	mfi <<Set Charset( "gb2312" );
+	mfi << Set Add File Name Column( addfilename );
+	mfi << Set Charset( "gb2312" );
 );
 
 
@@ -101,16 +97,16 @@ zipFolder = Function( {folderToZip, zipFileLoc, overwriteFile = 1, recursive = 1
 	);
 	
 	// Check to see if the file exst
-	If( File Exists( zipFileLoc ),
+	If( File Exists( zipFileLoc ), 
 		
 		Match( overwriteFile,
 			0, // if we should not overwrite, write to the log and return 0
 				Write( "\!NFile already exists" );
-				Return( 0 );
-		,
+				Return( 0 );,
 			1, // else just delete the existing file
 				Delete File( zipFileLoc ),
-		);
+
+		)
 	);
 	
 	// create the zipfile and ZipArchive object (za)
@@ -152,8 +148,10 @@ ymdinfo = Expr(
 // 删除文件夹文件
 
 // 测试
-/*filepath = "C:\Users\conny\Desktop\OQC_Data_JMP\";
-deletefiles(filepath);*/
+/*
+filepath = "C:\Users\conny\Desktop\OQC_Data_JMP\";
+deletefiles(filepath);
+*/
 
 deletefiles = Function( {filepath}, 
 
@@ -170,14 +168,14 @@ deletefiles = Function( {filepath},
 // 打包文件为 zip 压缩包
 
 // 测试
-/*zipname  = "Conny_压缩文件";
+/*
+zipname  = "Conny_压缩文件";
+file_path = "$Desktop/AAA/";
+files_to_zip( zipname );
+*/
 
-files_to_zip( zipname );*/
+files_to_zip = Function( {zipname, file_path}, 
 
-files_to_zip = Function( {zipname}, 
-
-	file_path = Pick Directory( "选择需要打包的压缩文件" );
-	
 	
 	filesname = Files In Directory( file_path, recursive( 1 ) );
 	nfiles = N Items( filesname );
@@ -203,3 +201,22 @@ files_to_zip = Function( {zipname},
 
 );
 
+// 打包单个文件为压缩包 zip 格式
+/*
+测试
+file_path = "$Desktop/AAA/test.xlsx";
+file_to_zip( file_path );
+*/
+
+file_to_zip = Function( {file_path}, 
+	
+	If( Is File( file_path ) == 0,
+		Try( Throw( "!文件路径错误请检查" ) );
+		Stop();
+	);
+	
+	zipFilePath = Word( 1, file_path, "." ) || ".zip";
+	za = Open( zipFilePath, "zip" );
+	za << Write( Word( -1, file_path, "/" ), Load Text File( file_path, blob ) );
+	Close( za );
+);
