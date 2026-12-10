@@ -1,8 +1,9 @@
 ﻿//
 
 
-// Conny 更新 2025/06/18
-// 2025/12/29 新增按天统计 lot 
+// 2025/06/18 新增 Conny
+// 2025/12/29 新增按天统计 lot Conny
+// 2026/12/10 新增 SN 数量统计 按比例判定超 20% 判定分料 Conny
 
 
 Names Default To Here(1);
@@ -31,8 +32,21 @@ dt << Select Where( :Key_Type == "H" | :Key_Type == "K"
 dt << Invert Row Selection;
 dt << Delete Rows;
 
+
+// 统计 Lot 
+lot_list = Associative Array(dt:lot) << get keys;
 // 统计总lot数
-total_lot_num = N Items(Associative Array(dt:lot) << get keys);
+total_lot_num = N Items(lot_list);
+
+// 新建列统计测试片数
+dt << New Column( "SN_Num");
+for(i = 1, i <= total_lot_num , i++,
+	rows = dt << Get Rows Where( :Lot == lot_list[i] & :KEY Name == "SPACE" );
+	tempcout = N Items(rows);
+	rows2 = dt << Get Rows Where( :Lot == lot_list[i]);
+	:SN_Num[rows2] = tempcout;
+);
+
 // 获取测试日期
 date_list = Associative Array(dt:Test Date) << get keys;
 
@@ -67,10 +81,13 @@ lotass = Associative Array(:Lot);
 lotass = lotass << Get Keys;
 
 lotnum = N Items(lotass);
+
+
 //写入结果
 For( i = 1, i <= lotnum, i++,
 	r = dt << Get Rows Where( :Lot == lotass[i] );
-	If( N Items(r) > 4 ,
+	tempr = r[1];
+	If( N Items(r) / :SN_Num[tempr] > 0.2 ,
 		dt:PF_Result[r] = "NG",
 		dt:PF_Result[r] = "OK",
 	);
