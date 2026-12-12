@@ -1,0 +1,23 @@
+﻿//!
+
+Names Default To Here(1);
+
+path1 = Pick Directory( "选择文件夹", "G:\全测原始数据备份\2025\" );
+
+If( path1 == "", Stop() );
+filenames = Files In Directory( path1, recursive( 1 ) );
+
+dt = New Table( "FileName",
+	New Column( "FileName", Character, Nominal, Set Values( filenames ) ),
+	New Column( "文件后缀", Character, Nominal, Formula( Right( :FileName, 6 ) ) ),
+	New Column( "SN", Character, Nominal, Formula( Word( -4, :FileName, "_" ) ) ),
+	New Column( "path", Character, Nominal, <<Set Formula( path1 || :FileName ) ),
+);
+
+//dt << Text to Columns( columns( :FileName ), Delimiters( "." ) );
+
+//list = "";
+//For Each( {value}, filenames, Insert Into( list, value || "\!n" ) );
+
+//Save Text File( "$Desktop/文件名提取.txt", list );
+;
