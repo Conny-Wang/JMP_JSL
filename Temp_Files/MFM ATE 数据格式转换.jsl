@@ -1,0 +1,50 @@
+﻿// ATE 测试数据清洗
+
+
+
+Names Default To Here( 1 );
+
+
+save_dir = Create Directory("$Desktop\ATE_Save_Files\");
+save_type = ".csv";
+ 
+dir = "C:\Users\Conny\Desktop\12.17 MFM 无功能\ATE\";
+files_list = Files In Directory(dir,recursive( 1 ));
+csvFiles = Filter Each( {f}, files_list, Contains( f, ".csv" ) );
+
+
+
+dt = Open(dir||csvFiles[1]);
+sn = dt[1,10];
+model = Substr(dt[1,10],1,5);
+test_equit = dt[1,2];
+test_time = dt[1,3];
+
+
+dt << delete row (1::73);
+dt << Delete Columns(2::7);
+dt << Delete Columns(3::N Col());
+
+Column( 1 )<< Set Name( "序号" );
+Column( 2 )<< Set Name( "实测阻值" );
+
+dt << New Column("SN","Character",<<Set Each Value( sn ));
+dt << New Column("机种","Character",<<Set Each Value( model ));
+dt << New Column("机台编号","Character",<<Set Each Value( test_equit ));
+dt << New Column("测试时间","Character",<<Set Each Value( test_time ));
+
+dt << New Column("实测电阻","Character",<<Set Each Value( "PASS" ));
+dt << New Column("LED 电性测试","Character",<<Set Each Value( "PASS" ));
+dt << New Column("线路导通测试","Character",<<Set Each Value( "PASS" ));
+dt << New Column("低压绝缘测试","Character",<<Set Each Value( "PASS" ));
+dt << New Column("按键阻值测试","Character",<<Set Each Value( "PASS" ));
+dt << New Column("高压绝缘测试","Character",<<Set Each Value( "PASS" ));
+dt << New Column("结果","Character",<<Set Each Value( "PASS" ));
+
+dt << Move Selected Columns(
+	{:SN, :机种, :机台编号, :测试时间},
+	To First
+);
+
+Save( dt, save_dir || sn || save_type );
+
