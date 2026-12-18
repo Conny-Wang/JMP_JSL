@@ -5,16 +5,18 @@
 Names Default To Here( 1 );
 
 
-save_dir = Create Directory("$Desktop\ATE_Save_Files\");
+save_dir = "$Desktop\ATE_Save_Files\";
+Create Directory(save_dir);
 save_type = ".csv";
  
-dir = "C:\Users\Conny\Desktop\12.17 MFM 无功能\ATE\";
+dir = Pick Directory("$Desktop\");
 files_list = Files In Directory(dir,recursive( 1 ));
 csvFiles = Filter Each( {f}, files_list, Contains( f, ".csv" ) );
 
 
+for(i = 1, i <= N Items(csvFiles),i++,
 
-dt = Open(dir||csvFiles[1]);
+dt = Open(dir||csvFiles[i]);
 sn = dt[1,10];
 model = Substr(dt[1,10],1,5);
 test_equit = dt[1,2];
@@ -46,5 +48,9 @@ dt << Move Selected Columns(
 	To First
 );
 
-Save( dt, save_dir || sn || save_type );
+dt << Save(save_dir || sn || save_type );
+close(dt,No Save);
+	
+);
+
 
